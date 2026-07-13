@@ -77,22 +77,45 @@ function buildDateChips() {
       document.querySelectorAll('.chip').forEach(c => c.classList.remove('chip--selected'));
       chip.classList.add('chip--selected');
       state.date = chip.dataset.label;
+      state.isToday = (i === 0);
       document.getElementById('nextDate').disabled = false;
     });
     container.appendChild(chip);
   }
 }
 
-document.getElementById('nextDate').addEventListener('click', () => { if (state.date) next(); });
+document.getElementById('nextDate').addEventListener('click', () => {
+  if (state.date) { buildTimeGrid(state.isToday); next(); }
+});
 document.getElementById('backDate').addEventListener('click', back);
 
 // ── Step 3: Time ──
-const timeSlots = ['18:00','19:00','20:00','21:00','22:00','23:00','00:00','01:00','02:00','03:00','04:00','05:00'];
+const TIME_EVENING = ['18:00','19:00','20:00','21:00','22:00','23:00','00:00'];
+const TIME_NIGHT   = ['01:00','02:00','03:00','04:00','05:00'];
 
-function buildTimeGrid() {
+function buildTimeGrid(isToday) {
+  let slots = isToday ? TIME_EVENING : [...TIME_EVENING, ...TIME_NIGHT];
+
+  if (isToday) {
+    const now = new Date();
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    slots = slots.filter(t => {
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m > nowMinutes;
+    });
+  }
+
   const grid = document.getElementById('timeGrid');
   grid.innerHTML = '';
-  timeSlots.forEach(t => {
+  state.time = null;
+  document.getElementById('nextTime').disabled = true;
+
+  if (slots.length === 0) {
+    grid.innerHTML = '<div class="time-empty">На сегодня свободного времени не осталось</div>';
+    return;
+  }
+
+  slots.forEach(t => {
     const btn = document.createElement('div');
     btn.className = 'time-btn';
     btn.textContent = t;
@@ -182,5 +205,4 @@ document.getElementById('closeBtn').addEventListener('click', () => {
 
 // ── Init ──
 buildDateChips();
-buildTimeGrid();
 showStep(1);
