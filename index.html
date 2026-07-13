@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Бронирование — Тяга lounge</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+
+<div class="app" id="appBody">
+
+  <div class="header">
+    <div class="header__logo">ТЯГА <span>lounge</span></div>
+    <div class="header__sub">Бронирование стола</div>
+  </div>
+
+  <div class="progress">
+    <div class="progress__dot"></div>
+    <div class="progress__dot"></div>
+    <div class="progress__dot"></div>
+    <div class="progress__dot"></div>
+  </div>
+
+  <!-- ── Step 1: Зона ── -->
+  <div class="step" id="step1">
+    <div class="step__label">Шаг 1 из 4</div>
+    <div class="step__title">Выберите зону</div>
+
+    <div class="zone-grid">
+      <div class="zone-card" data-zone="Главный зал">
+        <div class="zone-card__icon">🛋</div>
+        <div class="zone-card__name">Главный зал</div>
+        <div class="zone-card__desc">4 стола<br>Диваны, атмосфера</div>
+      </div>
+      <div class="zone-card" data-zone="VIP 1">
+        <div class="zone-card__icon">🎮</div>
+        <div class="zone-card__name">VIP 1</div>
+        <div class="zone-card__desc">1 стол<br>PS5 · 500 ₽/ч</div>
+      </div>
+    </div>
+
+    <div class="zone-grid">
+      <div class="zone-card" data-zone="VIP 2">
+        <div class="zone-card__icon">🎮</div>
+        <div class="zone-card__name">VIP 2</div>
+        <div class="zone-card__desc">1 стол<br>PS5 · 500 ₽/ч</div>
+      </div>
+      <div class="zone-card" style="visibility:hidden;"></div>
+    </div>
+
+    <div class="btn-row" style="margin-top:auto;">
+      <button class="btn btn--primary" id="nextZone" disabled>Далее</button>
+    </div>
+  </div>
+
+  <!-- ── Step 2: Дата ── -->
+  <div class="step" id="step2">
+    <div class="step__label">Шаг 2 из 4</div>
+    <div class="step__title">Выберите дату</div>
+
+    <div class="chip-scroll" id="dateChips"></div>
+
+    <div class="btn-row">
+      <button class="btn btn--secondary" id="backDate">←</button>
+      <button class="btn btn--primary"   id="nextDate" disabled>Далее</button>
+    </div>
+  </div>
+
+  <!-- ── Step 3: Время ── -->
+  <div class="step" id="step3">
+    <div class="step__label">Шаг 3 из 4</div>
+    <div class="step__title">Выберите время</div>
+    <div class="time-grid" id="timeGrid"></div>
+
+    <div class="btn-row">
+      <button class="btn btn--secondary" id="backTime">←</button>
+      <button class="btn btn--primary"   id="nextTime" disabled>Далее</button>
+    </div>
+  </div>
+
+  <!-- ── Step 4: Гости + данные ── -->
+  <div class="step" id="step4">
+    <div class="step__label">Шаг 4 из 4</div>
+    <div class="step__title">Гости и контакт</div>
+
+    <div>
+      <div class="counter">
+        <button class="counter__btn" id="guestMinus">−</button>
+        <div class="counter__val" id="guestVal">2</div>
+        <button class="counter__btn" id="guestPlus">+</button>
+      </div>
+      <div class="counter__label">Количество гостей</div>
+    </div>
+
+    <div class="field">
+      <label>Ваше имя</label>
+      <input type="text"  id="inputName"  placeholder="Например, Александр" autocomplete="name" />
+    </div>
+
+    <div class="field">
+      <label>Телефон</label>
+      <input type="tel"   id="inputPhone" placeholder="+7 (___) ___-__-__" autocomplete="tel" />
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn--secondary" id="backInfo">←</button>
+      <button class="btn btn--primary"   id="submitBtn" disabled>Забронировать</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Success ── -->
+<div class="success" id="success">
+  <div class="success__icon">✅</div>
+  <div class="success__title">Заявка отправлена!</div>
+  <div class="success__sub">
+    <b id="sDate"></b> в <b id="sTime"></b><br>
+    <b id="sZone"></b> · <b id="sGuests"></b> гост.<br><br>
+    Позвоним на <b id="sPhone"></b> для подтверждения.<br>
+    Если срочно — <b>+7 (937) 734-84-55</b>
+  </div>
+  <button class="success__btn" id="closeBtn">Закрыть</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
