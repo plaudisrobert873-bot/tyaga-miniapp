@@ -11,6 +11,7 @@ const state = {
   guests:  2,
   name:    '',
   phone:   '',
+  wishes:  '',
 };
 
 const ZONE_CAPACITY = { 'Главный зал': 4, 'VIP 1': 1, 'VIP 2': 1 };
@@ -167,9 +168,10 @@ document.getElementById('guestPlus').addEventListener('click', () => {
   if (state.guests < 10) { state.guests++; guestVal.textContent = state.guests; }
 });
 
-const nameInput  = document.getElementById('inputName');
-const phoneInput = document.getElementById('inputPhone');
-const submitBtn  = document.getElementById('submitBtn');
+const nameInput   = document.getElementById('inputName');
+const phoneInput  = document.getElementById('inputPhone');
+const wishesInput = document.getElementById('inputWishes');
+const submitBtn   = document.getElementById('submitBtn');
 
 function checkForm() {
   const ok = nameInput.value.trim().length > 1 && phoneInput.value.trim().length > 6;
@@ -184,8 +186,9 @@ document.getElementById('backInfo').addEventListener('click', back);
 submitBtn.addEventListener('click', submit);
 
 function submit() {
-  state.name  = nameInput.value.trim();
-  state.phone = phoneInput.value.trim();
+  state.name   = nameInput.value.trim();
+  state.phone  = phoneInput.value.trim();
+  state.wishes = wishesInput.value.trim();
 
   const payload = {
     zone:    state.zone,
@@ -195,6 +198,7 @@ function submit() {
     guests:  state.guests,
     name:    state.name,
     phone:   state.phone,
+    wishes:  state.wishes,
   };
 
   if (tg) {
@@ -223,6 +227,14 @@ function showSuccess() {
   document.getElementById('sZone').textContent  = state.zone;
   document.getElementById('sGuests').textContent = state.guests;
   document.getElementById('sPhone').textContent  = state.phone;
+
+  const wishesRow = document.getElementById('sWishesRow');
+  if (state.wishes) {
+    document.getElementById('sWishes').textContent = state.wishes;
+    wishesRow.style.display = '';
+  } else {
+    wishesRow.style.display = 'none';
+  }
 }
 
 document.getElementById('closeBtn').addEventListener('click', () => {

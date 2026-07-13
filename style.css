@@ -281,7 +281,8 @@ html, body {
   font-weight: 600;
 }
 
-.field input {
+.field input,
+.field textarea {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -291,10 +292,18 @@ html, body {
   outline: none;
   transition: border-color 0.2s;
   -webkit-appearance: none;
+  font-family: inherit;
 }
 
-.field input::placeholder { color: var(--t3); }
-.field input:focus { border-color: var(--purple); }
+.field textarea {
+  resize: none;
+  min-height: 64px;
+}
+
+.field input::placeholder,
+.field textarea::placeholder { color: var(--t3); }
+.field input:focus,
+.field textarea:focus { border-color: var(--purple); }
 
 /* ── Summary ── */
 .summary {
