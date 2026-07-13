@@ -173,6 +173,30 @@ const phoneInput  = document.getElementById('inputPhone');
 const wishesInput = document.getElementById('inputWishes');
 const submitBtn   = document.getElementById('submitBtn');
 
+// ── Phone mask: +7 (999) 999-99-99 ──
+function formatPhone(raw) {
+  let digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('7') || digits.startsWith('8')) digits = digits.slice(1);
+  digits = digits.slice(0, 10);
+
+  let out = '+7';
+  if (digits.length > 0) out += ' (' + digits.slice(0, 3);
+  if (digits.length >= 3) out += ')';
+  if (digits.length > 3) out += ' ' + digits.slice(3, 6);
+  if (digits.length > 6) out += '-' + digits.slice(6, 8);
+  if (digits.length > 8) out += '-' + digits.slice(8, 10);
+  return out;
+}
+
+phoneInput.addEventListener('input', () => {
+  const caretAtEnd = phoneInput.selectionEnd === phoneInput.value.length;
+  phoneInput.value = formatPhone(phoneInput.value);
+  if (caretAtEnd) phoneInput.setSelectionRange(phoneInput.value.length, phoneInput.value.length);
+});
+phoneInput.addEventListener('focus', () => {
+  if (!phoneInput.value) phoneInput.value = '+7 ';
+});
+
 function checkForm() {
   const ok = nameInput.value.trim().length > 1 && phoneInput.value.trim().length > 6;
   submitBtn.disabled = !ok;
