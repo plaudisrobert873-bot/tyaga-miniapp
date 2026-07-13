@@ -3,14 +3,23 @@ if (tg) { tg.ready(); tg.expand(); }
 
 // ── State ──
 const state = {
-  step:   1,
-  zone:   null,
-  date:   null,
-  time:   null,
-  guests: 2,
-  name:   '',
-  phone:  '',
+  step:    1,
+  zone:    null,
+  date:    null,
+  dateIso: null,
+  time:    null,
+  guests:  2,
+  name:    '',
+  phone:   '',
 };
+
+const ZONE_CAPACITY = { 'Главный зал': 4, 'VIP 1': 1, 'VIP 2': 1 };
+
+let bookings = [];
+const bookingsPromise = fetch('bookings.json', { cache: 'no-store' })
+  .then(r => r.ok ? r.json() : [])
+  .then(data => { bookings = data; })
+  .catch(() => { bookings = []; });
 
 const TOTAL_STEPS = 4;
 
@@ -77,6 +86,7 @@ function buildDateChips() {
       document.querySelectorAll('.chip').forEach(c => c.classList.remove('chip--selected'));
       chip.classList.add('chip--selected');
       state.date = chip.dataset.label;
+      state.dateIso = chip.dataset.date;
       state.isToday = (i === 0);
       document.getElementById('nextDate').disabled = false;
     });
@@ -84,8 +94,11 @@ function buildDateChips() {
   }
 }
 
-document.getElementById('nextDate').addEventListener('click', () => {
-  if (state.date) { buildTimeGrid(state.isToday); next(); }
+document.getElementById('nextDate').addEventListener('click', async () => {
+  if (!state.date) return;
+  await bookingsPromise;
+  buildTimeGrid(state.isToday);
+  next();
 });
 document.getElementById('backDate').addEventListener('click', back);
 
@@ -115,16 +128,28 @@ function buildTimeGrid(isToday) {
     return;
   }
 
+  const capacity = ZONE_CAPACITY[state.zone] ?? 1;
+
   slots.forEach(t => {
+    const takenCount = bookings.filter(b =>
+      b.zone === state.zone && b.dateIso === state.dateIso && b.time === t
+    ).length;
+    const isTaken = takenCount >= capacity;
+
     const btn = document.createElement('div');
-    btn.className = 'time-btn';
+    btn.className = 'time-btn' + (isTaken ? ' time-btn--taken' : '');
     btn.textContent = t;
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('time-btn--selected'));
-      btn.classList.add('time-btn--selected');
-      state.time = t;
-      document.getElementById('nextTime').disabled = false;
-    });
+
+    if (isTaken) {
+      btn.title = 'Занято';
+    } else {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('time-btn--selected'));
+        btn.classList.add('time-btn--selected');
+        state.time = t;
+        document.getElementById('nextTime').disabled = false;
+      });
+    }
     grid.appendChild(btn);
   });
 }
@@ -163,12 +188,13 @@ function submit() {
   state.phone = phoneInput.value.trim();
 
   const payload = {
-    zone:   state.zone,
-    date:   state.date,
-    time:   state.time,
-    guests: state.guests,
-    name:   state.name,
-    phone:  state.phone,
+    zone:    state.zone,
+    date:    state.date,
+    dateIso: state.dateIso,
+    time:    state.time,
+    guests:  state.guests,
+    name:    state.name,
+    phone:   state.phone,
   };
 
   if (tg) {

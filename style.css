@@ -210,6 +210,12 @@ html, body {
   background: rgba(155,89,182,0.15);
 }
 
+.time-btn--taken {
+  opacity: 0.35;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
 .time-empty {
   grid-column: 1 / -1;
   text-align: center;
